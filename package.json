@@ -1,0 +1,18 @@
+{
+  "name": "sharp",
+  "version": "1.0.0",
+  "description": "redimencionamiento de images con sharp",
+  "license": "UNLICENSED",
+  "author": "Saul",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "node index.js"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
+  },
+  "allowScripts": {
+    "sharp@0.34.5": true
+  }
+}
