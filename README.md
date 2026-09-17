@@ -1,115 +1,191 @@
 # Sharp-Images
 
-Script en Node.js para redimensionar imágenes en lote y convertirlas al formato WebP usando la librería [sharp](https://sharp.pixelplumbing.com/).
+> Script en Node.js para redimensionar imágenes en lote y convertirlas al formato WebP usando la librería Sharp.
 
-## ¿Como funciona?
+[![GitHub issues](https://img.shields.io/github/issues/saul-greyna/Sharp-Images?style=flat-square)](https://github.com/saul-greyna/Sharp-Images/issues)
+[![GitHub stars](https://img.shields.io/github/stars/saul-greyna/Sharp-Images?style=flat-square)](https://github.com/saul-greyna/Sharp-Images/stargazers)
+[![GitHub license](https://img.shields.io/github/license/saul-greyna/Sharp-Images?style=flat-square)](https://github.com/saul-greyna/Sharp-Images/blob/main/LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js)](https://nodejs.org/)
+[![Sharp](https://img.shields.io/badge/Sharp-0.34.5-000000)](https://sharp.pixelplumbing.com/)
 
-El script (`index.js`) recorre todas las imágenes de una carpeta `images/`, las redimensiona a px (centradas) y las guarda como `.webp` con calidad de 0 a 100 dentro de una carpeta `webp/`.
+---
 
-Además, al generar el nombre de salida el script:
-- Quita acentos y diacríticos (normaliza el texto).
-- Elimina puntos (`.`).
-- Convierte el texto a minúsculas.
-- Reemplaza espacios por guiones (`-`).
+## Tabla de contenidos
 
-Por ejemplo, un archivo de entrada llamado `Juan Pérez.jpg` se convierte en `perfil-juan-perez.webp`.
+- [Acerca del proyecto](#acerca-del-proyecto)
+- [Características](#características)
+- [Tecnologías](#tecnologías)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Requisitos previos](#requisitos-previos)
+- [Instalación](#instalación)
+- [Uso](#uso)
+- [Detalles técnicos](#detalles-técnicos)
+- [Personalización](#personalización)
+- [Contribución](#contribución)
+- [Licencia](#licencia)
 
-## Requisitos
+---
 
-- Node.js instalado (versión compatible con `sharp@0.34.5`, se recomienda Node 20.9+ o superior).
-- npm.
+## Acerca del proyecto
+
+**Sharp-Images** es un script sencillo y eficiente para procesar imágenes en lote. Lee todas las imágenes de una carpeta `images/`, las redimensiona a dimensiones fijas, las convierte a formato WebP y las guarda en una carpeta `webp/` con nombres normalizados.
+
+### Ejemplo
+
+| Entrada | Salida |
+|---------|--------|
+| `Juan Pérez.jpg` | `juan-perez.webp` |
+| `ColSimb 250 Mg.jpeg` | `colsimb-250-mg.webp` |
+
+---
+
+## Características
+
+- **Conversión masiva** — Procesa todas las imágenes de la carpeta `images/`
+- **Redimensionamiento fijo** — 400×600 píxeles (recorte centrado)
+- **Formato WebP** — Calidad 100 (lossless)
+- **Normalización de nombres** — Elimina acentos, puntos, convierte a minúsculas y reemplaza espacios por guiones
+- **Creación automática** — La carpeta `webp/` se crea si no existe
+
+---
+
+## Tecnologías
+
+| Tecnología | Versión | Propósito |
+|------------|---------|-----------|
+| Node.js | ≥ 20.9 | Runtime |
+| Sharp | ^0.34.5 | Procesamiento de imágenes nativo de alto rendimiento |
+
+---
 
 ## Estructura del proyecto
 
 ```
 Sharp-Images/
-├── .gitignore
-├── index.js          # Script principal
-├── package.json       # Dependencias y metadata
-├── package-lock.json
-├── images/             # (debes crearla) carpeta con las imágenes de entrada
-└── webp/               # se genera automáticamente con las imágenes convertidas
+├── README.md
+├── package.json
+├── index.js                # Script principal (35 líneas)
+├── images/                 # [Creada manualmente] Imágenes de entrada (gitignored)
+│   ├── acciogen-5-ml.jpeg
+│   ├── chrisale-5-mg.jpeg
+│   ├── colsimb-250-mg.jpeg
+│   ├── ps-fosfosoda-5-ml.jpeg
+│   └── unival-5-ml.jpeg
+└── webp/                   # [Auto-creada] Imágenes de salida (gitignored)
+    ├── acciogen-5-ml.webp
+    ├── chrisale-5-mg.webp
+    ├── colsimb-250-mg.webp
+    ├── ps-fosfosoda-5-ml.webp
+    └── unival-5-ml.webp
 ```
 
-> Nota: las carpetas `images/` y `webp/` están en `.gitignore`, por lo que no vienen incluidas en el repositorio. Debes crear la carpeta `images/` manualmente y colocar ahí tus imágenes antes de ejecutar el script. La carpeta `webp/` se crea sola si no existe.
+> **Nota:** Las carpetas `images/` y `webp/` están en `.gitignore`. Debes crear `images/` manualmente y colocar tus imágenes antes de ejecutar.
+
+---
+
+## Requisitos previos
+
+- Node.js ≥ 20.9
+- npm
+
+---
 
 ## Instalación
 
-1. Clona el repositorio:
-   ```bash
-   git clone https://github.com/saul-greyna/Sharp-Images.git
-   cd Sharp-Images
-   ```
+```bash
+# Clonar el repositorio
+git clone https://github.com/saul-greyna/Sharp-Images.git
+cd Sharp-Images
 
-2. Instala las dependencias:
-   ```bash
-   npm install
-   ```
+# Instalar dependencias
+npm install
+```
+
+---
 
 ## Uso
 
-1. Crea una carpeta llamada `images` en la raíz del proyecto (si no existe) y coloca dentro las imágenes que quieras convertir (jpg, png, etc., cualquier formato soportado por sharp).
+```bash
+# Crear carpeta de entrada y agregar imágenes
+mkdir images
+# Copiar imágenes a images/
 
-   ```bash
-   mkdir images
-   # copia tus imágenes dentro de images/
-   ```
+# Ejecutar el script
+node index.js
 
-2. Ejecuta el script:
-   ```bash
-   node index.js
-   ```
+# O usando npm
+npm test
+```
 
-   También puedes usar el script de npm definido en `package.json`:
-   ```bash
-   npm test
-   ```
-   (Internamente ejecuta `node index.js`).
+### Salida en consola
 
-3. Al finalizar, revisa la carpeta `webp/`: ahí encontrarás cada imagen convertida a `.webp`, redimensionada a 390x584 px, con el nombre `perfil-<nombre-normalizado>.webp`.
+```
+Convertida: webp/juan-perez.webp
+Convertida: webp/maria-lopez.webp
+...
+```
 
-   La consola mostrará un mensaje por cada archivo procesado, por ejemplo:
-   ```
-   Convertida: webp/perfil-juan-perez.webp
-   ```
+---
 
-## Detalles técnicos del redimensionado
+## Detalles técnicos
 
-El script usa la siguiente configuración de `sharp`:
+El script utiliza la siguiente configuración de Sharp:
 
 ```js
 await sharp(inputPath)
-    .resize(390, 584, {
-        position: 'center'
-    })
-    .webp({
-        quality: 95
-    })
+    .resize(400, 600, { position: 'center' })
+    .webp({ quality: 100 })
     .toFile(outputPath);
 ```
 
-- **Dimensiones fijas:** 390 px de ancho x 584 px de alto.
-- **Recorte/posición:** `center` — sharp recorta la imagen desde el centro para ajustarla a esas dimensiones (comportamiento por defecto `cover` de sharp).
-- **Formato de salida:** WebP con calidad 95.
+| Parámetro | Valor | Descripción |
+|-----------|-------|-------------|
+| Ancho | 400 px | Dimensiones fijas de salida |
+| Alto | 600 px | Dimensiones fijas de salida |
+| Posición | `center` | Recorte centrado (comportamiento `cover`) |
+| Formato | WebP | Formato moderno optimizado para web |
+| Calidad | 100 | Sin pérdida de calidad |
+
+### Normalización de nombres
+
+1. Elimina acentos y diacríticos (`á` → `a`, `ñ` → `n`)
+2. Elimina puntos (`.`)
+3. Convierte a minúsculas
+4. Reemplaza espacios por guiones (`-`)
+5. Agrega prefijo `perfil-`
+
+---
 
 ## Personalización
 
-Si quieres ajustar el comportamiento, puedes editar directamente `index.js`:
+Edita `index.js` para ajustar el comportamiento:
 
-| Qué cambiar | Dónde |
-|---|---|
-| Carpeta de entrada | Variable `inputDir` (por defecto `./images`) |
-| Carpeta de salida | Variable `outputDir` (por defecto `./webp`) |
-| Tamaño de salida | Parámetros de `.resize(390, 390, ...)` |
-| Calidad WebP | Parámetro `quality` dentro de `.webp({...})` |
-| Prefijo del nombre de archivo | Cadena `perfil-` dentro de `outputPath` |
+| Cambiar | Variable |
+|---------|----------|
+| Carpeta de entrada | `inputDir` (por defecto `./images`) |
+| Carpeta de salida | `outputDir` (por defecto `./webp`) |
+| Dimensiones | Parámetros de `.resize(400, 600, ...)` |
+| Calidad WebP | Parámetro `quality` en `.webp({})` |
+| Prefijo del nombre | Cadena `perfil-` en `outputPath` |
 
-## Dependencias
+---
 
-| Paquete | Versión |
-|---|---|
-| [sharp](https://www.npmjs.com/package/sharp) | ^0.34.5 |
+## Contribución
+
+Las contribuciones son bienvenidas. Para cambios grandes, por favor abre un issue primero.
+
+1. Haz fork del repositorio
+2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
+3. Haz commit de tus cambios (`git commit -m 'Agregar nueva funcionalidad'`)
+4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
+5. Abre un Pull Request
+
+---
 
 ## Licencia
 
-`UNLICENSED` (uso privado, según `package.json`).
+`UNLICENSED` — Uso privado, según `package.json`.
+
+---
+
+**Desarrollado por [Saul Greyna](https://github.com/saul-greyna)**

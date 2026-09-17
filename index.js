@@ -17,14 +17,14 @@ async function convertImages() {
         const inputPath = path.join(inputDir, file);
         const filename = path.parse(file).name;
         const newFilename = filename.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\./g, '').trim().toLowerCase().replace(/\s+/g, '-');
-        const outputPath = path.join(outputDir, `perfil-${newFilename}.webp`);
+        const outputPath = path.join(outputDir, `${newFilename}.webp`);
 
         await sharp(inputPath)
-            .resize(390, 584, {
+            .resize(400, 600, {
                 position: 'center'
             })
             .webp({
-                quality: 95
+                quality: 100
             })
             .toFile(outputPath);
 
