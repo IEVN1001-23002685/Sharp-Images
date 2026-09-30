@@ -5,7 +5,7 @@
 [![GitHub issues](https://img.shields.io/github/issues/saul-greyna/Sharp-Images?style=flat-square)](https://github.com/saul-greyna/Sharp-Images/issues)
 [![GitHub stars](https://img.shields.io/github/stars/saul-greyna/Sharp-Images?style=flat-square)](https://github.com/saul-greyna/Sharp-Images/stargazers)
 [![GitHub license](https://img.shields.io/github/license/saul-greyna/Sharp-Images?style=flat-square)](https://github.com/saul-greyna/Sharp-Images/blob/main/LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20.9+-339933?logo=node.js)](https://nodejs.org/)
 [![Sharp](https://img.shields.io/badge/Sharp-0.34.5-000000)](https://sharp.pixelplumbing.com/)
 
 ---
@@ -36,16 +36,21 @@
 |---------|--------|
 | `Juan Pérez.jpg` | `juan-perez.webp` |
 | `ColSimb 250 Mg.jpeg` | `colsimb-250-mg.webp` |
+| `Juan-Perez.jpg` | `juan-perez.webp` (colisiona con el anterior) |
 
 ---
 
 ## Características
 
 - **Conversión masiva** — Procesa todas las imágenes de la carpeta `images/`
+- **Filtro por formato** — Solo procesa imágenes; un `LEAME.txt` o un `.DS_Store` en la entrada se ignora en lugar de abortar el lote
+- **Errores por archivo** — Una imagen corrupta se reporta y el resto del lote continúa
+- **Detección de colisiones** — Si dos nombres distintos normalizan al mismo archivo de salida, se avisa y se omite el segundo en vez de sobrescribirlo
 - **Redimensionamiento fijo** — 400×600 píxeles (recorte centrado)
-- **Formato WebP** — Calidad 100 (lossless)
+- **Formato WebP** — Calidad 100 (con pérdida, no *lossless*; ver [Detalles técnicos](#detalles-técnicos))
 - **Normalización de nombres** — Elimina acentos, puntos, convierte a minúsculas y reemplaza espacios por guiones
 - **Creación automática** — La carpeta `webp/` se crea si no existe
+- **Código de salida útil** — Termina con 1 si algún archivo no se convirtió
 
 ---
 
@@ -64,7 +69,7 @@
 Sharp-Images/
 ├── README.md
 ├── package.json
-├── index.js                # Script principal (35 líneas)
+├── index.js                # Script principal (142 líneas)
 ├── images/                 # [Creada manualmente] Imágenes de entrada (gitignored)
 │   ├── acciogen-5-ml.jpeg
 │   ├── chrisale-5-mg.jpeg
@@ -97,8 +102,8 @@ Sharp-Images/
 git clone https://github.com/saul-greyna/Sharp-Images.git
 cd Sharp-Images
 
-# Instalar dependencias
-npm install
+# Instalar dependencias respetando el lockfile
+npm ci
 ```
 
 ---
@@ -120,9 +125,27 @@ npm test
 ### Salida en consola
 
 ```
-Convertida: webp/juan-perez.webp
-Convertida: webp/maria-lopez.webp
-...
+Entradas: 5
+Convertida: webp/acciogen-5-ml.webp
+Convertida: webp/chrisale-5-mg.webp
+Convertida: webp/colsimb-250-mg.webp
+Convertida: webp/ps-fosfosoda-5-ml.webp
+Convertida: webp/unival-5-ml.webp
+
+Convertidas: 5
+Errores: 0
+```
+
+Si algo falla, el archivo se nombra en la línea `ERROR` y el proceso termina con
+código 1:
+
+```
+Entradas: 6
+ERROR test-1.jpg genera el mismo nombre que test 1.jpg (test-1.webp). Se omite para no sobrescribirlo.
+Convertidas: 5
+Errores: 1
+
+Fallo la conversion: 1 archivo(s) no pudieron convertirse
 ```
 
 ---
@@ -142,9 +165,25 @@ await sharp(inputPath)
 |-----------|-------|-------------|
 | Ancho | 400 px | Dimensiones fijas de salida |
 | Alto | 600 px | Dimensiones fijas de salida |
-| Posición | `center` | Recorte centrado (comportamiento `cover`) |
+| Posición | `center` | Recorte centrado (`fit: cover`, el valor por defecto de Sharp) |
 | Formato | WebP | Formato moderno optimizado para web |
-| Calidad | 100 | Sin pérdida de calidad |
+| Calidad | 100 | **Con pérdida**, no *lossless* |
+
+### Sobre la calidad 100
+
+`quality: 100` en WebP **no** es sin pérdida. En Sharp, la opción sin pérdida de
+verdad es `lossless: true`, que es un parámetro distinto. Con `quality: 100` se
+obtiene la máxima calidad dentro de la codificación con pérdida, y para una
+imagen de 400×600 el resultado es bastante pesado:
+
+| Calidad | Tamaño (imagen de prueba de 400×600) |
+|---------|--------------------------------------|
+| 100 | ~110 KB |
+| 90 | ~64 KB |
+| 80 | ~44 KB |
+
+Si buscas reducir peso, baja la calidad en lugar de subirla. Para obtener un
+archivo idéntico byte a byte al original habría que usar `lossless: true`.
 
 ### Normalización de nombres
 
@@ -152,7 +191,12 @@ await sharp(inputPath)
 2. Elimina puntos (`.`)
 3. Convierte a minúsculas
 4. Reemplaza espacios por guiones (`-`)
-5. Agrega prefijo `perfil-`
+5. Añade la extensión `.webp`
+
+Dos nombres distintos pueden terminar en el mismo archivo de salida: `Juan Perez.jpg`
+y `Juan-Perez.jpg` producen ambos `juan-perez.webp`. El script detecta el
+conflicto, omite el segundo y termina con código 1 para que la pérdida no pase
+desapercibida.
 
 ---
 
@@ -162,11 +206,12 @@ Edita `index.js` para ajustar el comportamiento:
 
 | Cambiar | Variable |
 |---------|----------|
-| Carpeta de entrada | `inputDir` (por defecto `./images`) |
-| Carpeta de salida | `outputDir` (por defecto `./webp`) |
-| Dimensiones | Parámetros de `.resize(400, 600, ...)` |
+| Carpeta de entrada | `inputDir` (junto a `index.js`) |
+| Carpeta de salida | `outputDir` (junto a `index.js`) |
+| Dimensiones | Constantes `ANCHO` y `ALTO` |
 | Calidad WebP | Parámetro `quality` en `.webp({})` |
-| Prefijo del nombre | Cadena `perfil-` en `outputPath` |
+| Formatos aceptados | Conjunto `EXTENSIONES_IMAGEN` |
+| Normalización del nombre | Función `normalizar()` |
 
 ---
 
