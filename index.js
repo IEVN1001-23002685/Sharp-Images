@@ -8,7 +8,7 @@ const sharp = require('sharp');
 const inputDir = path.join(__dirname, 'images');
 const outputDir = path.join(__dirname, 'webp');
 
-const ANCHO = 400;
+const ANCHO = 600;
 const ALTO = 600;
 
 // Sharp falla si el archivo no es una imagen. Sin este filtro, un LEAME.txt o
@@ -104,10 +104,10 @@ async function convertImages() {
         try {
             await sharp(origen)
                 .resize(ANCHO, ALTO, {
-                    position: 'center',
+                    position: 'stretch',    
                 })
                 .webp({
-                    quality: 100,
+                    quality: 80,
                 })
                 .toFile(destino);
 
